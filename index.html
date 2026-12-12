@@ -171,6 +171,28 @@ body{background:radial-gradient(900px 420px at 90% -8%,rgba(34,197,94,.14),trans
 @keyframes sht{0%{left:75%;top:-3%;opacity:1}25%{left:35%;top:30%;opacity:0}100%{opacity:0}}
 .authgrid .auth{background:rgba(6,18,12,.72);backdrop-filter:blur(8px);border:1px solid rgba(34,197,94,.4);box-shadow:0 0 40px rgba(34,197,94,.18)}
 .feat li{background:rgba(6,18,12,.65);border-color:rgba(34,197,94,.3)}
+.mouse-follower{
+  position:fixed;z-index:8;width:34px;height:34px;border-radius:50%;
+  pointer-events:none;opacity:0;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 35% 35%,#b7ffcf 0,#4ade80 25%,#16a34a 58%,rgba(34,197,94,.12) 62%);
+  border:1px solid rgba(187,247,208,.8);
+  box-shadow:0 0 18px rgba(74,222,128,.75),0 0 42px rgba(34,197,94,.32);
+  transition:width .18s,height .18s,opacity .2s
+}
+.mouse-follower::before,.mouse-follower::after{
+  content:"";position:absolute;inset:-9px;border:1px solid rgba(74,222,128,.38);border-radius:50%
+}
+.mouse-follower::after{inset:-17px;border-color:rgba(74,222,128,.16)}
+.mouse-follower.active{opacity:.95}
+.mouse-follower.hover{width:44px;height:44px}
+.mouse-follower-trail{
+  position:fixed;z-index:7;width:9px;height:9px;border-radius:50%;
+  pointer-events:none;opacity:0;transform:translate(-50%,-50%);
+  background:#86efac;box-shadow:0 0 12px rgba(74,222,128,.75);
+  transition:opacity .25s
+}
+@media(max-width:760px),(pointer:coarse){.mouse-follower,.mouse-follower-trail{display:none}}
+@media(prefers-reduced-motion:reduce){.mouse-follower,.mouse-follower-trail{display:none}}
 @media(max-width:720px){.lessons{flex-direction:row;overflow-x:auto;padding-bottom:6px}.lessons li{flex:0 0 auto}.les{white-space:nowrap;width:auto}}
 </style>
 </head>
@@ -245,7 +267,39 @@ let v={name:'home'},authMode='login',msg='';
 function card(c){const p=P(c.id);return`<div class="card course"><div class="cover g${c.id%5}">${c.emoji}</div><span class="tag">${esc(c.cat)}</span><h3>${esc(c.title)}</h3><div class="mut">${esc(c.desc)}</div><div class="mut">👤 ${esc(c.teacher)} · ${c.lessons.length} dars</div>${p?`<div class="bar"><i style="width:${pct(c)}%"></i></div><div class="mut">${pct(c)}% bajarildi</div>`:''}<button class="btn" data-act="open" data-id="${c.id}">${p?'Davom etish':'Batafsil'}</button></div>`}
 
 function auth(){const reg=authMode==='reg',rc=(db.recent||[]).filter(n=>n!=='admin').slice(0,4);
-return`<div class="authwrap"><div class="stars"></div><div class="stars2"></div><div class="stars3"></div><div class="planet p1"></div><div class="planet p2"></div><span class="rocket">🚀</span><i class="shoot"></i><i class="shoot s2"></i><div class="authgrid"><div class="aside"><h1>🚀 Bilim koinotiga xush kelibsiz</h1><div class="tw">Kod yoz. Oʻrgan. Yulduz ol.</div><ul class="feat"><li>🎬 Har bir bosqichda video darslik</li><li>✅ Vazifa avtomatik tekshiriladi</li><li>🔥 Kunlik streak va ⭐ XP ballari</li><li>🏆 Tugatganingizga sertifikat</li></ul></div><div class="auth card"><h2>${reg?'Roʻyxatdan oʻtish':'Xush kelibsiz! 👋'}</h2><form id="authf">${reg?'<label>Ism</label><input name="fn" required><label>Familiya</label><input name="ln" required>':''}<label>Nick (login)</label><input name="nick" id="nick" value="${reg?'':esc(db.lastNick||'')}" autocomplete="username" required><label>Parol</label><input name="pass" id="pw" type="password" minlength="4" autocomplete="${reg?'new-password':'current-password'}" required><button type="button" class="eye" data-act="eye">👁 Parolni koʻrsatish</button>${reg?'<label>Rol</label><select name="role"><option value="student">Talaba</option><option value="teacher">Oʻqituvchi</option></select>':''}<button class="btn" style="width:100%">${reg?'Roʻyxatdan oʻtish':'Kirish'}</button></form><p class="bad">${esc(msg)}</p>${!reg&&rc.length?`<p class="mut" style="margin:6px 0">Bu qurilmada kirganlar:</p>${rc.map(n=>`<button class="chip" data-act="pick" data-n="${esc(n)}">👤 ${esc(n)}</button>`).join('')}`:''}<button class="btn ghost" style="width:100%;margin-top:8px" data-act="mode">${reg?'Hisobingiz bormi? Kiring':'Hisobingiz yoʻqmi? Roʻyxatdan oʻting'}</button></div></div></div>`}
+return`<div class="authwrap"><div class="mouse-follower" aria-hidden="true"></div><div class="mouse-follower-trail" aria-hidden="true"></div><div class="stars"></div><div class="stars2"></div><div class="stars3"></div><div class="planet p1"></div><div class="planet p2"></div><span class="rocket">🚀</span><i class="shoot"></i><i class="shoot s2"></i><div class="authgrid"><div class="aside"><h1>🚀 Bilim koinotiga xush kelibsiz</h1><div class="tw">Kod yoz. Oʻrgan. Yulduz ol.</div><ul class="feat"><li>🎬 Har bir bosqichda video darslik</li><li>✅ Vazifa avtomatik tekshiriladi</li><li>🔥 Kunlik streak va ⭐ XP ballari</li><li>🏆 Tugatganingizga sertifikat</li></ul></div><div class="auth card"><h2>${reg?'Roʻyxatdan oʻtish':'Xush kelibsiz! 👋'}</h2><form id="authf">${reg?'<label>Ism</label><input name="fn" required><label>Familiya</label><input name="ln" required>':''}<label>Nick (login)</label><input name="nick" id="nick" value="${reg?'':esc(db.lastNick||'')}" autocomplete="username" required><label>Parol</label><input name="pass" id="pw" type="password" minlength="4" autocomplete="${reg?'new-password':'current-password'}" required><button type="button" class="eye" data-act="eye">👁 Parolni koʻrsatish</button>${reg?'<label>Rol</label><select name="role"><option value="student">Talaba</option><option value="teacher">Oʻqituvchi</option></select>':''}<button class="btn" style="width:100%">${reg?'Roʻyxatdan oʻtish':'Kirish'}</button></form><p class="bad">${esc(msg)}</p>${!reg&&rc.length?`<p class="mut" style="margin:6px 0">Bu qurilmada kirganlar:</p>${rc.map(n=>`<button class="chip" data-act="pick" data-n="${esc(n)}">👤 ${esc(n)}</button>`).join('')}`:''}<button class="btn ghost" style="width:100%;margin-top:8px" data-act="mode">${reg?'Hisobingiz bormi? Kiring':'Hisobingiz yoʻqmi? Roʻyxatdan oʻting'}</button></div></div></div>`}
+
+let followerTarget={x:-100,y:-100},followerPosition={x:-100,y:-100},trailPosition={x:-100,y:-100};
+function setupMouseFollower(){
+const follower=document.querySelector('.mouse-follower'),trail=document.querySelector('.mouse-follower-trail');
+if(!follower||!trail||matchMedia('(pointer:coarse)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+if(!window.__bilimFollowerBound){
+window.__bilimFollowerBound=true;
+document.addEventListener('pointermove',e=>{
+followerTarget.x=e.clientX;followerTarget.y=e.clientY;
+const el=e.target.closest&&e.target.closest('button,input,select');
+const follower=document.querySelector('.mouse-follower');
+if(follower)follower.classList.toggle('hover',!!el);
+});
+document.addEventListener('pointerleave',()=>{
+const el=document.querySelector('.mouse-follower'),dot=document.querySelector('.mouse-follower-trail');
+if(el)el.classList.remove('active');
+if(dot)dot.style.opacity='0';
+});
+const animate=()=>{
+const el=document.querySelector('.mouse-follower'),dot=document.querySelector('.mouse-follower-trail');
+if(el&&el.isConnected){
+followerPosition.x+=(followerTarget.x-followerPosition.x)*.16;
+followerPosition.y+=(followerTarget.y-followerPosition.y)*.16;
+trailPosition.x+=(followerTarget.x-trailPosition.x)*.08;
+trailPosition.y+=(followerTarget.y-trailPosition.y)*.08;
+el.style.left=followerPosition.x+'px';el.style.top=followerPosition.y+'px';el.classList.add('active');
+dot.style.left=trailPosition.x+'px';dot.style.top=trailPosition.y+'px';dot.style.opacity='.75';
+}
+requestAnimationFrame(animate);
+};
+requestAnimationFrame(animate);
+}
 const QUOTES=['Har kuni 1 qadam — bir yilda 365 qadam.','Xato qilish — oʻrganishning bir qismi.','Bugungi mashq ertangi kuchingiz.','Kod yozmay turib dasturchi boʻlib boʻlmaydi.','Kichik gʻalabalar katta natijaga olib boradi.','Davom eting — siz yaxshi ketayapsiz!'];
 function touch(u){const t=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();if(u.last===t)return;u.streak=u.last===y?(u.streak||0)+1:1;u.last=t}
 function chipsH(u){const pr=db.prog[db.ses]||{};let x=0;Object.keys(pr).forEach(k=>{x+=pr[k].done.length*10;if(pr[k].score>=70)x+=30});
@@ -326,7 +380,7 @@ function vpMount(){clearTimeout(vp.t);clearInterval(vp.tk);vp.play=false;if(!doc
 function teach(){return`<h2>Yangi kurs qoʻshish</h2><form id="addf" class="card"><label>Kurs nomi</label><input name="title" required><label>Emoji</label><input name="emoji" value="📘" maxlength="4"><label>Tavsif</label><input name="desc" required><label>Bosqichlar (har qatorda: Sarlavha | Matn | Vazifa savoli | toʻgʻri javob (bir nechta boʻlsa ; bilan) | Video havola)</label><textarea name="lessons" rows="5" required></textarea><label>Test (ixtiyoriy; har qatorda: Savol | variant1 ; variant2 ; variant3 | toʻgʻri variant raqami)</label><textarea name="quiz" rows="3"></textarea><button class="btn">Kursni qoʻshish</button></form>`}
 
 function render(){const u=U();let h='';if(u&&u.last!==new Date().toDateString()){touch(u);save()}
-if(!u){$('#app').innerHTML=auth();return}
+if(!u){$('#app').innerHTML=auth();setupMouseFollower();return}
 const nav=[['home','Kurslar'],['me','Mening oʻqishim']].concat(u.role!=='student'?[['teach','Kurs qoʻshish']]:[]).concat(u.role==='admin'?[['admin','Admin panel']]:[]);
 h=`<header><span class="logo">🎓 Bilim</span>${chipsH(u)}<nav>${nav.map(n=>`<button class="${v.name===n[0]?'on':''}" data-act="nav" data-n="${n[0]}">${n[1]}</button>`).join('')}<button data-act="out">Chiqish (${esc(u.name)})</button></nav></header><main>${v.name==='home'?home():v.name==='me'?mine():v.name==='teach'&&u.role!=='student'?teach():v.name==='admin'&&u.role==='admin'?admin():v.name==='course'?course():home()}</main>`;
 $('#app').innerHTML=h;vpMount();if(v.boom){v.boom=0;boom()}}
