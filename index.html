@@ -300,6 +300,7 @@ requestAnimationFrame(animate);
 };
 requestAnimationFrame(animate);
 }
+}
 const QUOTES=['Har kuni 1 qadam — bir yilda 365 qadam.','Xato qilish — oʻrganishning bir qismi.','Bugungi mashq ertangi kuchingiz.','Kod yozmay turib dasturchi boʻlib boʻlmaydi.','Kichik gʻalabalar katta natijaga olib boradi.','Davom eting — siz yaxshi ketayapsiz!'];
 function touch(u){const t=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();if(u.last===t)return;u.streak=u.last===y?(u.streak||0)+1:1;u.last=t}
 function chipsH(u){const pr=db.prog[db.ses]||{};let x=0;Object.keys(pr).forEach(k=>{x+=pr[k].done.length*10;if(pr[k].score>=70)x+=30});
